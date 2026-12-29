@@ -1,17 +1,18 @@
 {
-    "name": "pharmacy-demo-website",
-    "main": "worker.js",
-    "compatibility_date": "2026-12-29",
-    "assets": {
-        "directory": "./dist",
-        "binding": "ASSETS",
-        "run_worker_first": ["/api/*"]
-    },
-    "d1_databases": [
-        {
-            "binding": "DB",
-            "database_name": "medora-pharmacy-db",
-            "database_id": "86354119-f6f4-4d4b-8e39-d0b37b6d7f7d"
-        }
-    ]
+  "name": "pharmacy-demo-website",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-29",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "medora-pharmacy-db",
+      "database_id": "86354119-f6f4-4d4b-8e39-d0b37b6d7f7d"
+    }
+  ]
+  // Optional R2: add r2_buckets binding FILES (see README).
 }

@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm'), path=require('node:path');
+const mk=()=>({innerHTML:'',classList:{toggle(){},add(){},remove(){}},setAttribute(){},removeAttribute(){},addEventListener(){},showModal(){},close(){}});
+const elements=new Map();const get=id=>{if(!elements.has(id))elements.set(id,mk());return elements.get(id)};
+let responseRows=[{id:88,name:'D1 Sample',category:'D1 Category',form:'Tablet',quantity:0,updated_at:'2026-12-29 10:20:30'}];
+const l={id:1,type:'Form 20',number:'DEMO-X',holder:'Demo',authority:'Demo',issue:'2026-01-01',expiry:'2031-01-01',address:'Demo',status:'Sample record',document_key:'documents/00000000-0000-4000-8000-000000000000.pdf'};
+const p={id:1,name:'Test Pharmacist',qualification:'D.Pharm',registration:'DEMO-PH',authority:'Demo',status:'Appointed',hours:'9-5',photo_key:'photos/00000000-0000-4000-8000-000000000000.png'};
+let fail=false,signed=false;
+const loc={hash:'#home'};
+const ctx=vm.createContext({document:{getElementById:get,querySelectorAll:()=>[],addEventListener(){}},window:{addEventListener(){},scrollTo(){},print(){}},location:loc,console,Date,setTimeout,clearTimeout,Blob,fetch:async(url)=>{if(url==='/api/medicines')return {ok:!fail,json:async()=>({success:true,medicines:responseRows})};if(url==='/api/site')return {ok:true,json:async()=>({success:true,licenses:[l],pharmacists:[p],contact:{address:'Test location',hours:'8-8'}})};if(url==='/api/admin/session')return {ok:signed,status:signed?200:401,json:async()=>signed?{success:true,filesEnabled:true}:{success:false,error:'Sign in required'}};if(url==='/api/admin/medicines')return {ok:true,json:async()=>({success:true,records:responseRows})};throw Error(url)}});
+vm.runInContext(fs.readFileSync(path.join(__dirname,'dist/app.js'),'utf8'),ctx);
+const run=s=>vm.runInContext(s,ctx);
+(async()=>{
+ await run('navigate()');assert.match(get('app').innerHTML,/Care you can trust/);
+ loc.hash='#medicines';await run('navigate()');assert.match(get('app').innerHTML,/D1 Sample/);assert.match(get('app').innerHTML,/Out of stock/);
+ responseRows[0].quantity=8;await run('navigate()');assert.match(get('app').innerHTML,/In stock/);
+ fail=true;await run('navigate()');assert.match(get('app').innerHTML,/Unable to load medicine inventory/);assert.doesNotMatch(get('app').innerHTML,/D1 Sample/);
+ loc.hash='#licenses';await run('navigate()');assert.match(get('app').innerHTML,/DEMO-X/);assert.match(get('app').innerHTML,/Download uploaded PDF/);
+ loc.hash='#pharmacists';await run('navigate()');assert.match(get('app').innerHTML,/Test Pharmacist/);assert.match(get('app').innerHTML,/\/api\/files\/photos\//);
+ loc.hash='#contact';await run('navigate()');assert.match(get('app').innerHTML,/Test location/);
+ loc.hash='#admin';await run('navigate()');assert.match(get('app').innerHTML,/Admin sign in/);assert.doesNotMatch(get('app').innerHTML,/medora123/);
+ signed=true;await run('navigate()');assert.match(get('app').innerHTML,/Inventory overview/);await run("loadAdmin('medicines')");assert.match(get('app').innerHTML,/D1 Sample/);assert.match(get('app').innerHTML,/Import CSV/);
+ assert.equal(run("parseCSV('name,category,form,quantity\\n\\\"Name, with comma\\\",Category,Tablet,5')[0].quantity"),5);
+ console.log('PASS: public API rendering, stock update, error state, D1 records, attachment links, auth view, admin inventory and CSV parse');
+})().catch(e=>{console.error(e);process.exitCode=1});
