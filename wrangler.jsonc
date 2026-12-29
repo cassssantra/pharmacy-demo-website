@@ -1,10 +1,12 @@
 {
     "name": "pharmacy-demo-website",
     "main": "worker.js",
-    "compatibility_date": "2026-12-30",
+    "compatibility_date": "2026-12-29",
     "assets": {
         "directory": "./dist",
         "binding": "ASSETS",
         "run_worker_first": ["/api/*"]
     }
-}
+}git add .
+git commit -m "Fix Cloudflare compatibility date"
+git push origin main
