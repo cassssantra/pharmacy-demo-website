@@ -7,6 +7,4 @@
         "binding": "ASSETS",
         "run_worker_first": ["/api/*"]
     }
-}git add .
-git commit -m "Fix Cloudflare compatibility date"
-git push origin main
+}
